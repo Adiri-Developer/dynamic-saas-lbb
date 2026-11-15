@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Filament\App\Resources\Tutors\Schemas;
+
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Schema;
+
+class TutorForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                TextInput::make('name')
+                    ->label('Nama Lengkap Tutor')
+                    ->placeholder('Contoh: Budi Santoso, S.Pd.')
+                    ->required()
+                    ->maxLength(255),
+                TextInput::make('email')
+                    ->label('Alamat Email')
+                    ->email()
+                    ->maxLength(255),
+                TextInput::make('phone')
+                    ->label('Nomor HP / WhatsApp')
+                    ->tel()
+                    ->maxLength(50),
+                TextInput::make('subjects')
+                    ->label('Mata Pelajaran / Bidang Ajar')
+                    ->placeholder('Contoh: Matematika, Fisika')
+                    ->maxLength(255),
+                Toggle::make('is_active')
+                    ->label('Status Aktif')
+                    ->default(true)
+                    ->required(),
+                Textarea::make('bio')
+                    ->label('Profil / Bio Singkat')
+                    ->rows(3)
+                    ->columnSpanFull(),
+            ]);
+    }
+}

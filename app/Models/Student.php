@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToTenant;
+use Database\Factories\StudentFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Student extends Model
+{
+    /** @use HasFactory<StudentFactory> */
+    use BelongsToTenant, HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'tenant_id',
+        'user_id',
+        'name',
+        'nis',
+        'gender',
+        'school',
+        'grade',
+        'phone',
+        'parent_name',
+        'parent_phone',
+        'address',
+        'status',
+    ];
+
+    /**
+     * Optional portal user account for student.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Classrooms the student is enrolled in.
+     *
+     * @return BelongsToMany<Classroom, $this>
+     */
+    public function classrooms(): BelongsToMany
+    {
+        return $this->belongsToMany(Classroom::class, 'classroom_student')
+            ->withPivot('joined_at')
+            ->withTimestamps();
+    }
+}

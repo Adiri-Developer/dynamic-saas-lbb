@@ -63,6 +63,10 @@ class User extends Authenticatable implements FilamentUser
             return (bool) $this->is_super_admin;
         }
 
+        if ($panel->getId() === 'app') {
+            return $this->tenant_id !== null || (bool) $this->is_super_admin;
+        }
+
         return true;
     }
 }
