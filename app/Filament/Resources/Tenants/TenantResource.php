@@ -5,6 +5,12 @@ namespace App\Filament\Resources\Tenants;
 use App\Filament\Resources\Tenants\Pages\CreateTenant;
 use App\Filament\Resources\Tenants\Pages\EditTenant;
 use App\Filament\Resources\Tenants\Pages\ListTenants;
+use App\Filament\Resources\Tenants\RelationManagers\ClassroomsRelationManager;
+use App\Filament\Resources\Tenants\RelationManagers\ProgramsRelationManager;
+use App\Filament\Resources\Tenants\RelationManagers\RegistrationsRelationManager;
+use App\Filament\Resources\Tenants\RelationManagers\StudentsRelationManager;
+use App\Filament\Resources\Tenants\RelationManagers\TutorsRelationManager;
+use App\Filament\Resources\Tenants\RelationManagers\UsersRelationManager;
 use App\Filament\Resources\Tenants\Schemas\TenantForm;
 use App\Filament\Resources\Tenants\Tables\TenantsTable;
 use App\Models\Tenant;
@@ -35,7 +41,12 @@ class TenantResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            StudentsRelationManager::class,
+            TutorsRelationManager::class,
+            ProgramsRelationManager::class,
+            ClassroomsRelationManager::class,
+            RegistrationsRelationManager::class,
+            UsersRelationManager::class,
         ];
     }
 

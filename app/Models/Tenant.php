@@ -84,4 +84,54 @@ class Tenant extends Model
     {
         return $this->hasMany(Role::class);
     }
+
+    /**
+     * Get the students associated with this tenant.
+     *
+     * @return HasMany<Student, $this>
+     */
+    public function students(): HasMany
+    {
+        return $this->hasMany(Student::class);
+    }
+
+    /**
+     * Get the tutors associated with this tenant.
+     *
+     * @return HasMany<Tutor, $this>
+     */
+    public function tutors(): HasMany
+    {
+        return $this->hasMany(Tutor::class);
+    }
+
+    /**
+     * Get the programs associated with this tenant.
+     *
+     * @return HasMany<Program, $this>
+     */
+    public function programs(): HasMany
+    {
+        return $this->hasMany(Program::class);
+    }
+
+    /**
+     * Get the classrooms associated with this tenant.
+     *
+     * @return HasMany<Classroom, $this>
+     */
+    public function classrooms(): HasMany
+    {
+        return $this->hasMany(Classroom::class);
+    }
+
+    /**
+     * Get the student registrations associated with this tenant.
+     *
+     * @return HasMany<StudentRegistration, $this>
+     */
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(StudentRegistration::class);
+    }
 }
