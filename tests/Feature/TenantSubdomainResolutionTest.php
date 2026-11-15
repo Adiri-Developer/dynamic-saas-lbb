@@ -18,8 +18,7 @@ class TenantSubdomainResolutionTest extends TestCase
         // Request with subdomain host via full URL
         $response = $this->get('http://acme.localhost/');
 
-        // The root now redirects; what matters is the middleware ran and set the tenant context
-        $response->assertRedirect();
+        $response->assertStatus(200);
         $this->assertTrue(app(TenantContext::class)->has());
         $this->assertEquals($tenant->id, app(TenantContext::class)->id());
     }
@@ -31,8 +30,7 @@ class TenantSubdomainResolutionTest extends TestCase
         $response = $this->withHeader('X-Tenant', 'stark')
             ->get('/');
 
-        // The root now redirects; what matters is the middleware ran and set the tenant context
-        $response->assertRedirect();
+        $response->assertStatus(200);
         $this->assertTrue(app(TenantContext::class)->has());
         $this->assertEquals($tenant->id, app(TenantContext::class)->id());
     }

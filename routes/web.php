@@ -2,17 +2,13 @@
 
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TenantPublicController;
 use App\Http\Controllers\TenantSettingsController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
-Route::get('/', function () {
-    if (Auth::check()) {
-        return redirect('/app');
-    }
-
-    return redirect('/app/login');
-});
+Route::get('/', [TenantPublicController::class, 'show'])->name('home');
+Route::post('/daftar', [TenantPublicController::class, 'storeRegistration'])->name('registration.store');
 
 Route::middleware('auth')->group(function () {
     Route::get('/onboarding', [OnboardingController::class, 'create'])->name('onboarding.create');
