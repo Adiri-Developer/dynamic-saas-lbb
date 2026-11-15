@@ -45,8 +45,9 @@ class RegistrationTest extends TestCase
     {
         $tenant = Tenant::factory()->create(['slug' => 'portal', 'is_active' => true]);
 
+        // Root now redirects; we just verify the tenant middleware runs before hitting /register
         $response = $this->get('http://portal.localhost/');
-        $response->assertStatus(200);
+        $response->assertRedirect();
 
         $postResponse = $this->post('http://portal.localhost/register', [
             'name' => 'Portal Member',
