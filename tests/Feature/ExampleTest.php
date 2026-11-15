@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -10,12 +11,15 @@ class ExampleTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Root URL redirects unauthenticated users to the app login page.
+     * Root URL without tenant displays the SaaS platform landing page.
      */
-    public function test_the_application_root_redirects_to_app_login(): void
+    public function test_the_application_root_returns_saas_platform_landing_page(): void
     {
         $response = $this->get('/');
 
-        $response->assertRedirect('/app/login');
+        $response->assertStatus(200);
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Welcome')
+        );
     }
 }

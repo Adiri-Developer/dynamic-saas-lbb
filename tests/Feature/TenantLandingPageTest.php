@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Program;
 use App\Models\Tenant;
 use App\Models\Tutor;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -87,19 +86,20 @@ class TenantLandingPageTest extends TestCase
         ]);
     }
 
-    public function test_root_without_tenant_redirects_unauthenticated_to_app_login(): void
+    public function test_root_without_tenant_renders_saas_platform_landing_page(): void
     {
+        $tenant = Tenant::factory()->create([
+            'name' => 'Demo LBB Juara',
+            'slug' => 'demo-lbb',
+            'is_active' => true,
+        ]);
+
         $response = $this->get('/');
 
-        $response->assertRedirect('/app/login');
-    }
-
-    public function test_root_without_tenant_redirects_authenticated_to_app(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->get('/');
-
-        $response->assertRedirect('/app');
+        $response->assertStatus(200);
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Welcome')
+            ->has('tenants', 1)
+        );
     }
 }

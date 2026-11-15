@@ -5,29 +5,35 @@ namespace App\Http\Controllers;
 use App\Models\Classroom;
 use App\Models\Program;
 use App\Models\StudentRegistration;
+use App\Models\Tenant;
 use App\Models\Tutor;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TenantPublicController extends Controller
 {
     /**
-     * Show the public landing page for the active tenant, or redirect if no tenant.
+     * Show the public landing page for the active tenant, or SaaS platform landing page if central.
      */
     public function show(Request $request): Response|RedirectResponse
     {
         $context = app(TenantContext::class);
 
         if (! $context->has()) {
-            if (Auth::check()) {
-                return redirect('/app');
-            }
+            $tenants = Tenant::where('is_active', true)
+                ->orderBy('name')
+                ->limit(6)
+                ->get(['id', 'name', 'slug', 'description', 'logo_path']);
 
-            return redirect('/app/login');
+            return Inertia::render('Welcome', [
+                'auth' => [
+                    'user' => $request->user(),
+                ],
+                'tenants' => $tenants,
+            ]);
         }
 
         $tenant = $context->get();
