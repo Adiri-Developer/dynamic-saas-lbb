@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources\Classrooms;
 use App\Filament\App\Resources\Classrooms\Pages\CreateClassroom;
 use App\Filament\App\Resources\Classrooms\Pages\EditClassroom;
 use App\Filament\App\Resources\Classrooms\Pages\ListClassrooms;
+use App\Filament\App\Resources\Classrooms\RelationManagers\SchedulesRelationManager;
 use App\Filament\App\Resources\Classrooms\Schemas\ClassroomForm;
 use App\Filament\App\Resources\Classrooms\Tables\ClassroomsTable;
 use App\Models\Classroom;
@@ -42,7 +43,9 @@ class ClassroomResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            SchedulesRelationManager::class,
+        ];
     }
 
     public static function getPages(): array
