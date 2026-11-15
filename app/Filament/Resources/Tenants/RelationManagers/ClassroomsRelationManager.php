@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Tenants\RelationManagers;
 
+use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -12,15 +13,31 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class ClassroomsRelationManager extends RelationManager
 {
     protected static string $relationship = 'classrooms';
 
     protected static ?string $title = 'Kelas';
+
+    protected static string|BackedEnum|null $icon = Heroicon::OutlinedBookOpen;
+
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
+    public static function getBadge(Model $ownerRecord, string $pageClass): ?string
+    {
+        $count = $ownerRecord->classrooms()->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
 
     public function form(Schema $schema): Schema
     {

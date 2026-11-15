@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tenants\RelationManagers;
 
 use App\Models\User;
+use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -11,15 +12,31 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 
 class UsersRelationManager extends RelationManager
 {
     protected static string $relationship = 'users';
 
-    protected static ?string $title = 'Pengguna / Staf';
+    protected static ?string $title = 'Pengguna & Staf';
+
+    protected static string|BackedEnum|null $icon = Heroicon::OutlinedUserGroup;
+
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
+    public static function getBadge(Model $ownerRecord, string $pageClass): ?string
+    {
+        $count = $ownerRecord->users()->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
 
     public function form(Schema $schema): Schema
     {

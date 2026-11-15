@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tenants\RelationManagers;
 
 use App\Filament\App\Resources\Students\Schemas\StudentForm;
+use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -10,15 +11,31 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class StudentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'students';
 
     protected static ?string $title = 'Siswa';
+
+    protected static string|BackedEnum|null $icon = Heroicon::OutlinedUsers;
+
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
+    public static function getBadge(Model $ownerRecord, string $pageClass): ?string
+    {
+        $count = $ownerRecord->students()->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
 
     public function form(Schema $schema): Schema
     {
