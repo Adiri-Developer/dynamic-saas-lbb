@@ -3,11 +3,14 @@
 namespace App\Filament\App\Resources\ClassSessions\Tables;
 
 use App\Models\ClassSession;
+use App\Models\NotificationLog;
 use App\Models\StudentAttendance;
+use App\Services\ReminderService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -94,6 +97,45 @@ class ClassSessionsTable
                         $added = $record->syncStudentAttendances();
                         Notification::make()
                             ->title("{$added} siswa ditambahkan ke daftar absensi.")
+                            ->success()
+                            ->send();
+                    }),
+                Action::make('send_reminder')
+                    ->label('Pengingat')
+                    ->icon('heroicon-o-bell-alert')
+                    ->color('warning')
+                    ->visible(fn (ClassSession $record): bool => $record->status === ClassSession::STATUS_SCHEDULED)
+                    ->form([
+                        CheckboxList::make('channels')
+                            ->label('Kanal Pengiriman')
+                            ->options(NotificationLog::CHANNEL_LABELS)
+                            ->default([NotificationLog::CHANNEL_WHATSAPP, NotificationLog::CHANNEL_EMAIL])
+                            ->required(),
+                    ])
+                    ->action(function (ClassSession $record, array $data, ReminderService $reminderService): void {
+                        $result = $reminderService->sendSessionReminder($record, $data['channels'] ?? []);
+                        $processed = $result['sent'] + $result['logged'];
+
+                        if ($result['failed'] > 0 && $processed === 0) {
+                            Notification::make()
+                                ->title('Gagal mengirim pengingat jadwal.')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        if ($processed === 0) {
+                            Notification::make()
+                                ->title('Tidak ada kontak WhatsApp/email tutor atau siswa yang tersedia.')
+                                ->warning()
+                                ->send();
+
+                            return;
+                        }
+
+                        Notification::make()
+                            ->title("Pengingat jadwal diproses ({$processed} berhasil, {$result['failed']} gagal).")
                             ->success()
                             ->send();
                     }),

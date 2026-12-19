@@ -3,10 +3,13 @@
 namespace App\Filament\App\Resources\Invoices\Tables;
 
 use App\Models\Invoice;
+use App\Models\NotificationLog;
+use App\Services\ReminderService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -128,6 +131,45 @@ class InvoicesTable
                         $record->markAsPaid($data['payment_method'] ?? 'transfer');
                         Notification::make()
                             ->title('Tagihan ditandai Lunas.')
+                            ->success()
+                            ->send();
+                    }),
+                Action::make('send_reminder')
+                    ->label('Pengingat')
+                    ->icon('heroicon-o-bell-alert')
+                    ->color('warning')
+                    ->visible(fn (Invoice $record): bool => in_array($record->status, [Invoice::STATUS_UNPAID, Invoice::STATUS_OVERDUE, Invoice::STATUS_PENDING_VERIFICATION], true))
+                    ->form([
+                        CheckboxList::make('channels')
+                            ->label('Kanal Pengiriman')
+                            ->options(NotificationLog::CHANNEL_LABELS)
+                            ->default([NotificationLog::CHANNEL_WHATSAPP, NotificationLog::CHANNEL_EMAIL])
+                            ->required(),
+                    ])
+                    ->action(function (Invoice $record, array $data, ReminderService $reminderService): void {
+                        $result = $reminderService->sendInvoiceReminder($record, $data['channels'] ?? []);
+                        $processed = $result['sent'] + $result['logged'];
+
+                        if ($result['failed'] > 0 && $processed === 0) {
+                            Notification::make()
+                                ->title('Gagal mengirim pengingat tagihan.')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        if ($processed === 0) {
+                            Notification::make()
+                                ->title('Tidak ada kontak WhatsApp/email siswa yang tersedia.')
+                                ->warning()
+                                ->send();
+
+                            return;
+                        }
+
+                        Notification::make()
+                            ->title("Pengingat tagihan diproses ({$processed} berhasil, {$result['failed']} gagal).")
                             ->success()
                             ->send();
                     }),

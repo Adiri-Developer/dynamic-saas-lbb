@@ -194,4 +194,14 @@ class Tenant extends Model
     {
         return $this->hasMany(TutorPayroll::class);
     }
+
+    /**
+     * Get the notification logs associated with this tenant.
+     *
+     * @return HasMany<NotificationLog, $this>
+     */
+    public function notificationLogs(): HasMany
+    {
+        return $this->hasMany(NotificationLog::class);
+    }
 }
