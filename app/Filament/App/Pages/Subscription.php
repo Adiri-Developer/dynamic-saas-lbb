@@ -2,8 +2,11 @@
 
 namespace App\Filament\App\Pages;
 
+use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Tenant;
+use App\Models\TenantSubscription;
+use App\Services\PaymentGatewayService;
 use App\Services\SubscriptionLimitService;
 use App\Services\TenantContext;
 use BackedEnum;
@@ -11,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
+use RuntimeException;
 
 class Subscription extends Page
 {
@@ -48,6 +52,26 @@ class Subscription extends Page
             ->get();
     }
 
+    /**
+     * Latest subscription payment attempts for the active tenant.
+     *
+     * @return Collection<int, Payment>
+     */
+    public function getRecentPayments(): Collection
+    {
+        $tenant = $this->resolveTenant();
+        if (! $tenant) {
+            return new Collection;
+        }
+
+        return Payment::withoutGlobalScopes()
+            ->where('tenant_id', $tenant->id)
+            ->where('payable_type', TenantSubscription::class)
+            ->latest()
+            ->limit(5)
+            ->get();
+    }
+
     public function switchToFreePlan(): void
     {
         $tenant = $this->resolveTenant();
@@ -68,6 +92,55 @@ class Subscription extends Page
             ->title('Berhasil beralih ke paket Free.')
             ->success()
             ->send();
+    }
+
+    public function checkoutPlan(int $planId): mixed
+    {
+        $tenant = $this->resolveTenant();
+        if (! $tenant) {
+            Notification::make()->title('Tenant aktif tidak ditemukan.')->danger()->send();
+
+            return null;
+        }
+
+        $plan = Plan::query()->where('is_active', true)->find($planId);
+        if (! $plan) {
+            Notification::make()->title('Paket tidak ditemukan.')->danger()->send();
+
+            return null;
+        }
+
+        if ($plan->isFree()) {
+            $this->switchToFreePlan();
+
+            return null;
+        }
+
+        try {
+            $payment = app(PaymentGatewayService::class)->createSubscriptionCheckout(
+                tenant: $tenant,
+                plan: $plan,
+                payerEmail: auth()->user()?->email,
+            );
+        } catch (RuntimeException $e) {
+            Notification::make()
+                ->title($e->getMessage())
+                ->danger()
+                ->send();
+
+            return null;
+        }
+
+        if ($payment->payment_url) {
+            return redirect()->away($payment->payment_url);
+        }
+
+        Notification::make()
+            ->title("Tagihan langganan {$payment->external_order_id} berhasil dibuat.")
+            ->success()
+            ->send();
+
+        return null;
     }
 
     protected function resolveTenant(): ?Tenant

@@ -4,7 +4,10 @@ namespace App\Filament\App\Resources\Invoices\Tables;
 
 use App\Models\Invoice;
 use App\Models\NotificationLog;
+use App\Models\Plan;
+use App\Services\PaymentGatewayService;
 use App\Services\ReminderService;
+use App\Services\SubscriptionLimitService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -23,7 +26,7 @@ class InvoicesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['student', 'program']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['student.user', 'program', 'tenant']))
             ->columns([
                 TextColumn::make('invoice_number')
                     ->label('No. Tagihan')
@@ -114,6 +117,47 @@ class InvoicesTable
                     ->visible(fn (Invoice $record): bool => ! empty($record->payment_proof_path))
                     ->url(fn (Invoice $record): string => route('invoices.proof', ['invoice' => $record->id]))
                     ->openUrlInNewTab(),
+                Action::make('pay_online')
+                    ->label('Bayar Online')
+                    ->icon('heroicon-o-credit-card')
+                    ->color('primary')
+                    ->visible(fn (Invoice $record): bool => ! in_array($record->status, [Invoice::STATUS_PAID, Invoice::STATUS_CANCELLED], true))
+                    ->action(function (Invoice $record, PaymentGatewayService $gateway, SubscriptionLimitService $limitService): mixed {
+                        $tenant = $record->tenant;
+                        if ($tenant && ! $limitService->hasFeature($tenant, Plan::FEATURE_ONLINE_PAYMENT)) {
+                            Notification::make()
+                                ->title('Fitur Payment Gateway SPP Online hanya tersedia di paket berbayar.')
+                                ->warning()
+                                ->send();
+
+                            return null;
+                        }
+
+                        try {
+                            $payment = $gateway->createInvoiceCheckout(
+                                invoice: $record,
+                                payerEmail: $record->student?->user?->email ?? auth()->user()?->email,
+                            );
+                        } catch (\RuntimeException $e) {
+                            Notification::make()
+                                ->title($e->getMessage())
+                                ->danger()
+                                ->send();
+
+                            return null;
+                        }
+
+                        if ($payment->payment_url) {
+                            return redirect()->away($payment->payment_url);
+                        }
+
+                        Notification::make()
+                            ->title("Link pembayaran {$payment->external_order_id} berhasil dibuat.")
+                            ->success()
+                            ->send();
+
+                        return null;
+                    }),
                 Action::make('mark_paid')
                     ->label('Tandai Lunas')
                     ->icon('heroicon-o-check-circle')

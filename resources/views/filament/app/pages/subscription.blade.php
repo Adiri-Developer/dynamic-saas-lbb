@@ -104,5 +104,53 @@
                 </x-filament::section>
             @endforeach
         </div>
+
+        @php
+            $recentPayments = $this->getRecentPayments();
+        @endphp
+
+        @if ($recentPayments->isNotEmpty())
+            <x-filament::section>
+                <x-slot name="heading">Riwayat Pembayaran Langganan</x-slot>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                            <tr>
+                                <th class="py-2 pr-4">Order ID</th>
+                                <th class="py-2 pr-4">Provider</th>
+                                <th class="py-2 pr-4">Nominal</th>
+                                <th class="py-2 pr-4">Status</th>
+                                <th class="py-2 pr-4">Tanggal</th>
+                                <th class="py-2 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                            @foreach ($recentPayments as $payment)
+                                <tr>
+                                    <td class="py-2.5 pr-4 font-mono text-xs">{{ $payment->external_order_id }}</td>
+                                    <td class="py-2.5 pr-4 uppercase text-xs">{{ $payment->provider }}</td>
+                                    <td class="py-2.5 pr-4">Rp {{ number_format((float) $payment->amount, 0, ',', '.') }}</td>
+                                    <td class="py-2.5 pr-4">
+                                        <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $payment->status === \App\Models\Payment::STATUS_PAID ? 'bg-emerald-100 text-emerald-700' : ($payment->status === \App\Models\Payment::STATUS_PENDING ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
+                                            {{ \App\Models\Payment::STATUS_LABELS[$payment->status] ?? $payment->status }}
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 pr-4 text-xs text-gray-500">{{ $payment->created_at?->format('d M Y H:i') }}</td>
+                                    <td class="py-2.5 text-right">
+                                        @if ($payment->status === \App\Models\Payment::STATUS_PENDING && $payment->payment_url)
+                                            <a href="{{ $payment->payment_url }}" class="text-xs font-semibold text-primary-600 hover:underline">
+                                                Lanjutkan Bayar
+                                            </a>
+                                        @else
+                                            <span class="text-xs text-gray-400">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-filament::section>
+        @endif
     @endif
 </x-filament-panels::page>
