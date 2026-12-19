@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\InvoiceProofController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TenantPublicController;
@@ -17,6 +18,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/tenant/settings', [TenantSettingsController::class, 'edit'])->name('tenant.settings.edit');
     Route::post('/tenant/settings', [TenantSettingsController::class, 'update'])->name('tenant.settings.update');
+
+    Route::get('/app/invoices/{invoice}/proof', [InvoiceProofController::class, 'show'])->name('invoices.proof');
 });
 
 Route::get('/dashboard', function () {

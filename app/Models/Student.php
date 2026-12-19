@@ -66,4 +66,14 @@ class Student extends Model
     {
         return $this->hasMany(StudentAttendance::class);
     }
+
+    /**
+     * Tuition invoices billed to this student.
+     *
+     * @return HasMany<Invoice, $this>
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
 }

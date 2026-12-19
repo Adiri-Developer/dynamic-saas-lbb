@@ -174,4 +174,14 @@ class Tenant extends Model
     {
         return $this->hasMany(StudentAttendance::class);
     }
+
+    /**
+     * Get the invoices associated with this tenant.
+     *
+     * @return HasMany<Invoice, $this>
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
 }
