@@ -154,4 +154,24 @@ class Tenant extends Model
     {
         return $this->schedules();
     }
+
+    /**
+     * Get the class sessions associated with this tenant.
+     *
+     * @return HasMany<ClassSession, $this>
+     */
+    public function classSessions(): HasMany
+    {
+        return $this->hasMany(ClassSession::class);
+    }
+
+    /**
+     * Get the student attendance records associated with this tenant.
+     *
+     * @return HasMany<StudentAttendance, $this>
+     */
+    public function studentAttendances(): HasMany
+    {
+        return $this->hasMany(StudentAttendance::class);
+    }
 }

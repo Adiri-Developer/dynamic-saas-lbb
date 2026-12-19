@@ -61,4 +61,14 @@ class Tutor extends Model
     {
         return $this->hasMany(Classroom::class);
     }
+
+    /**
+     * Teaching sessions assigned to this tutor.
+     *
+     * @return HasMany<ClassSession, $this>
+     */
+    public function classSessions(): HasMany
+    {
+        return $this->hasMany(ClassSession::class);
+    }
 }

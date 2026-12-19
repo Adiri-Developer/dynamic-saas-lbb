@@ -85,4 +85,14 @@ class Classroom extends Model
     {
         return $this->hasMany(ClassSchedule::class);
     }
+
+    /**
+     * Recorded teaching sessions for this classroom.
+     *
+     * @return HasMany<ClassSession, $this>
+     */
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(ClassSession::class);
+    }
 }
