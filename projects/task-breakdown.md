@@ -66,13 +66,13 @@ Platform multi-tenant untuk banyak LBB: website publik, pendaftaran siswa, jadwa
 
 ### Tahap 3: Portal dan monetisasi
 
-- [ ] Portal siswa/ortu: jadwal, absensi, tagihan, rapor
-- [ ] Portal tutor: input absensi, nilai, upload materi
-- [ ] Paket langganan (Free/Basic/Pro) dengan batas siswa/tutor/fitur
-- [ ] Billing otomatis (Midtrans/Xendit)
-- [ ] Payment gateway untuk SPP online
-- [ ] Custom domain per tenant (paket berbayar)
-- [ ] Pilihan template landing page
+- [x] Portal siswa/ortu: jadwal, absensi, tagihan, rapor
+- [x] Portal tutor: input absensi, nilai, upload materi
+- [x] Paket langganan (Free/Basic/Pro) dengan batas siswa/tutor/fitur
+- [x] Billing otomatis (Midtrans/Xendit)
+- [x] Payment gateway untuk SPP online
+- [x] Custom domain per tenant (paket berbayar)
+- [x] Pilihan template landing page
 
 ### Tahap 4: Pertumbuhan
 
