@@ -184,4 +184,14 @@ class Tenant extends Model
     {
         return $this->hasMany(Invoice::class);
     }
+
+    /**
+     * Get the tutor payrolls associated with this tenant.
+     *
+     * @return HasMany<TutorPayroll, $this>
+     */
+    public function tutorPayrolls(): HasMany
+    {
+        return $this->hasMany(TutorPayroll::class);
+    }
 }

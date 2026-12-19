@@ -26,6 +26,7 @@ class Tutor extends Model
         'email',
         'phone',
         'subjects',
+        'rate_per_session',
         'bio',
         'is_active',
     ];
@@ -38,6 +39,7 @@ class Tutor extends Model
     protected function casts(): array
     {
         return [
+            'rate_per_session' => 'decimal:2',
             'is_active' => 'boolean',
         ];
     }
@@ -70,5 +72,15 @@ class Tutor extends Model
     public function classSessions(): HasMany
     {
         return $this->hasMany(ClassSession::class);
+    }
+
+    /**
+     * Monthly payroll records for this tutor.
+     *
+     * @return HasMany<TutorPayroll, $this>
+     */
+    public function payrolls(): HasMany
+    {
+        return $this->hasMany(TutorPayroll::class);
     }
 }

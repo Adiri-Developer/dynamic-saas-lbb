@@ -88,6 +88,25 @@ class ClassSession extends Model
     }
 
     /**
+     * Snapshot the tutor's fee per session when a payable session is saved without an explicit fee.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (ClassSession $session): void {
+            if ($session->tutor_fee_snapshot === null && $session->isPayableForTutor()) {
+                $rate = Tutor::withoutGlobalScopes()
+                    ->where('tenant_id', $session->tenant_id)
+                    ->whereKey($session->tutor_id)
+                    ->value('rate_per_session');
+
+                if ($rate !== null) {
+                    $session->tutor_fee_snapshot = $rate;
+                }
+            }
+        });
+    }
+
+    /**
      * Classroom this session belongs to.
      *
      * @return BelongsTo<Classroom, $this>

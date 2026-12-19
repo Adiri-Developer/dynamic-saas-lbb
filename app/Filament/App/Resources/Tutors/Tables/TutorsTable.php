@@ -33,6 +33,11 @@ class TutorsTable
                     ->label('Mata Pelajaran')
                     ->searchable()
                     ->placeholder('-'),
+                TextColumn::make('rate_per_session')
+                    ->label('Honor / Sesi')
+                    ->money('IDR', locale: 'id')
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('classrooms_count')
                     ->counts('classrooms')
                     ->label('Jumlah Kelas')

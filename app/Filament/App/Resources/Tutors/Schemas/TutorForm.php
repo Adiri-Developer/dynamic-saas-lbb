@@ -30,6 +30,12 @@ class TutorForm
                     ->label('Mata Pelajaran / Bidang Ajar')
                     ->placeholder('Contoh: Matematika, Fisika')
                     ->maxLength(255),
+                TextInput::make('rate_per_session')
+                    ->label('Honor per Sesi')
+                    ->numeric()
+                    ->prefix('Rp')
+                    ->minValue(0)
+                    ->default(0),
                 Toggle::make('is_active')
                     ->label('Status Aktif')
                     ->default(true)
