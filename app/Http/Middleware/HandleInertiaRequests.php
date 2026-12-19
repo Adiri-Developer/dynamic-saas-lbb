@@ -47,7 +47,13 @@ class HandleInertiaRequests extends Middleware
                 'description' => $tenant->description,
                 'logo_url' => $tenant->logo_url,
                 'primary_color' => $tenant->primary_color ?? '#2563eb',
+                'landing_template' => $tenant->landing_template ?? 'classic',
             ] : null,
+            'flash' => [
+                'status' => fn () => $request->session()->get('status'),
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
         ];
     }
 }

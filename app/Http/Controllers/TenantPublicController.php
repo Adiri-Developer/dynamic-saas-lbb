@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Classroom;
+use App\Models\Plan;
 use App\Models\Program;
 use App\Models\StudentRegistration;
 use App\Models\Tenant;
@@ -53,6 +54,12 @@ class TenantPublicController extends Controller
             ->orderBy('name')
             ->get(['id', 'program_id', 'tutor_id', 'name', 'academic_year', 'room', 'capacity']);
 
+        $template = $tenant->landing_template ?: Tenant::TEMPLATE_CLASSIC;
+        $templateMeta = Tenant::LANDING_TEMPLATES[$template] ?? null;
+        if (! $templateMeta || ($templateMeta['is_premium'] && ! $tenant->hasFeature(Plan::FEATURE_PREMIUM_TEMPLATES))) {
+            $template = Tenant::TEMPLATE_CLASSIC;
+        }
+
         return Inertia::render('Tenant/Landing', [
             'tenant' => [
                 'id' => $tenant->id,
@@ -64,6 +71,7 @@ class TenantPublicController extends Controller
                 'description' => $tenant->description,
                 'logo_url' => $tenant->logo_url,
                 'primary_color' => $tenant->primary_color ?? '#2563eb',
+                'landing_template' => $template,
             ],
             'programs' => $programs,
             'tutors' => $tutors,

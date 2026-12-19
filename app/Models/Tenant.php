@@ -13,6 +13,35 @@ class Tenant extends Model
     /** @use HasFactory<TenantFactory> */
     use HasFactory;
 
+    public const TEMPLATE_CLASSIC = 'classic';
+
+    public const TEMPLATE_MODERN = 'modern';
+
+    public const TEMPLATE_MINIMAL = 'minimal';
+
+    /**
+     * Available landing page templates with metadata.
+     *
+     * @var array<string, array{label: string, description: string, is_premium: bool}>
+     */
+    public const LANDING_TEMPLATES = [
+        self::TEMPLATE_CLASSIC => [
+            'label' => 'Klasik',
+            'description' => 'Tata letak seimbang dengan hero tengah, daftar program, tutor, kelas, dan formulir pendaftaran.',
+            'is_premium' => false,
+        ],
+        self::TEMPLATE_MODERN => [
+            'label' => 'Modern Split',
+            'description' => 'Hero dua kolom modern dengan aksen warna lembaga kuat, ringkasan statistik, dan kartu kontras.',
+            'is_premium' => true,
+        ],
+        self::TEMPLATE_MINIMAL => [
+            'label' => 'Minimalis Editorial',
+            'description' => 'Tampilan bersih dan elegan berfokus pada tipografi, ruang lega, dan konversi pendaftaran.',
+            'is_premium' => true,
+        ],
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -27,6 +56,7 @@ class Tenant extends Model
         'description',
         'logo_path',
         'primary_color',
+        'landing_template',
         'is_active',
         'settings',
     ];

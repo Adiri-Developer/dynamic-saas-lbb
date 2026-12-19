@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Head, useForm, Link } from '@inertiajs/react';
+import ModernTemplate from './Templates/Modern';
+import MinimalTemplate from './Templates/Minimal';
 
 export default function Landing({ tenant, programs = [], tutors = [], classrooms = [], flash = {} }) {
     const primaryColor = tenant?.primary_color || '#2563eb';
@@ -51,6 +53,33 @@ export default function Landing({ tenant, programs = [], tutors = [], classrooms
             maximumFractionDigits: 0,
         }).format(val);
     };
+
+    const templateProps = {
+        tenant,
+        programs,
+        tutors,
+        classrooms,
+        flash,
+        primaryColor,
+        data,
+        setData,
+        submit,
+        processing,
+        errors,
+        recentlySuccessful,
+        selectedProgramName,
+        handleSelectProgram,
+        waUrl,
+        formatRupiah,
+    };
+
+    if (tenant?.landing_template === 'modern') {
+        return <ModernTemplate {...templateProps} />;
+    }
+
+    if (tenant?.landing_template === 'minimal') {
+        return <MinimalTemplate {...templateProps} />;
+    }
 
     return (
         <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased">
