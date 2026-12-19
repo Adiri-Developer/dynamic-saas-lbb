@@ -57,12 +57,12 @@ Platform multi-tenant untuk banyak LBB: website publik, pendaftaran siswa, jadwa
 
 ### Tahap 2: Operasional harian
 
-- [ ] Absensi siswa dan tutor per sesi
-- [ ] Tagihan/SPP bulanan: status lunas/belum, upload bukti transfer
-- [ ] Laporan: siswa aktif, pemasukan, kehadiran
-- [ ] Notifikasi WhatsApp/email: pengingat jadwal dan tagihan
-- [ ] Import siswa dari Excel
-- [ ] Gaji tutor dari sesi yang diajar
+- [x] Absensi siswa dan tutor per sesi
+- [x] Tagihan/SPP bulanan: status lunas/belum, upload bukti transfer
+- [x] Laporan: siswa aktif, pemasukan, kehadiran
+- [x] Notifikasi WhatsApp/email: pengingat jadwal dan tagihan
+- [x] Import siswa dari Excel
+- [x] Gaji tutor dari sesi yang diajar
 
 ### Tahap 3: Portal dan monetisasi
 
