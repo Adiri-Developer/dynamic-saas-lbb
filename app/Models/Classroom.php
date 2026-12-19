@@ -95,4 +95,24 @@ class Classroom extends Model
     {
         return $this->hasMany(ClassSession::class);
     }
+
+    /**
+     * Grades recorded for students in this classroom.
+     *
+     * @return HasMany<StudentGrade, $this>
+     */
+    public function grades(): HasMany
+    {
+        return $this->hasMany(StudentGrade::class);
+    }
+
+    /**
+     * Learning materials shared in this classroom.
+     *
+     * @return HasMany<LearningMaterial, $this>
+     */
+    public function learningMaterials(): HasMany
+    {
+        return $this->hasMany(LearningMaterial::class);
+    }
 }

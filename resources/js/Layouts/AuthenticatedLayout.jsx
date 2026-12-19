@@ -36,6 +36,22 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Dashboard
                                 </NavLink>
+                                {tenant && (
+                                    <>
+                                        <NavLink
+                                            href={route('portal.student.index')}
+                                            active={route().current('portal.student.*')}
+                                        >
+                                            Portal Siswa
+                                        </NavLink>
+                                        <NavLink
+                                            href={route('portal.tutor.index')}
+                                            active={route().current('portal.tutor.*')}
+                                        >
+                                            Portal Tutor
+                                        </NavLink>
+                                    </>
+                                )}
                                 {tenant ? (
                                     <NavLink
                                         href={route('tenant.settings.edit')}
@@ -155,6 +171,22 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Dashboard
                         </ResponsiveNavLink>
+                        {tenant && (
+                            <>
+                                <ResponsiveNavLink
+                                    href={route('portal.student.index')}
+                                    active={route().current('portal.student.*')}
+                                >
+                                    Portal Siswa
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('portal.tutor.index')}
+                                    active={route().current('portal.tutor.*')}
+                                >
+                                    Portal Tutor
+                                </ResponsiveNavLink>
+                            </>
+                        )}
                         {tenant ? (
                             <ResponsiveNavLink
                                 href={route('tenant.settings.edit')}

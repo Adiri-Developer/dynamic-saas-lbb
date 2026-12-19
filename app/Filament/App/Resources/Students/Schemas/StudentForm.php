@@ -61,6 +61,13 @@ class StudentForm
                     ->label('Alamat')
                     ->rows(2)
                     ->columnSpanFull(),
+                Select::make('user_id')
+                    ->label('Akun Portal Siswa / Ortu')
+                    ->relationship('user', 'email')
+                    ->searchable()
+                    ->preload()
+                    ->nullable()
+                    ->helperText('Tautkan akun pengguna agar siswa/ortu dapat mengakses portal.'),
             ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Resources\Tutors\Schemas;
 
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -40,6 +41,13 @@ class TutorForm
                     ->label('Status Aktif')
                     ->default(true)
                     ->required(),
+                Select::make('user_id')
+                    ->label('Akun Portal Tutor')
+                    ->relationship('user', 'email')
+                    ->searchable()
+                    ->preload()
+                    ->nullable()
+                    ->helperText('Tautkan akun pengguna agar tutor dapat mengakses portal mengajar.'),
                 Textarea::make('bio')
                     ->label('Profil / Bio Singkat')
                     ->rows(3)

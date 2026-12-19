@@ -76,4 +76,14 @@ class Student extends Model
     {
         return $this->hasMany(Invoice::class);
     }
+
+    /**
+     * Academic grades and report card entries for this student.
+     *
+     * @return HasMany<StudentGrade, $this>
+     */
+    public function grades(): HasMany
+    {
+        return $this->hasMany(StudentGrade::class);
+    }
 }

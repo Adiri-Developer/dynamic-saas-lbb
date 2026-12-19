@@ -216,6 +216,26 @@ class Tenant extends Model
     }
 
     /**
+     * Get all student grades associated with this tenant.
+     *
+     * @return HasMany<StudentGrade, $this>
+     */
+    public function studentGrades(): HasMany
+    {
+        return $this->hasMany(StudentGrade::class);
+    }
+
+    /**
+     * Get all learning materials associated with this tenant.
+     *
+     * @return HasMany<LearningMaterial, $this>
+     */
+    public function learningMaterials(): HasMany
+    {
+        return $this->hasMany(LearningMaterial::class);
+    }
+
+    /**
      * Resolve the currently active subscription for this tenant.
      */
     public function activeSubscription(): ?TenantSubscription

@@ -83,4 +83,24 @@ class Tutor extends Model
     {
         return $this->hasMany(TutorPayroll::class);
     }
+
+    /**
+     * Grades recorded by this tutor.
+     *
+     * @return HasMany<StudentGrade, $this>
+     */
+    public function grades(): HasMany
+    {
+        return $this->hasMany(StudentGrade::class);
+    }
+
+    /**
+     * Learning materials uploaded by this tutor.
+     *
+     * @return HasMany<LearningMaterial, $this>
+     */
+    public function learningMaterials(): HasMany
+    {
+        return $this->hasMany(LearningMaterial::class);
+    }
 }
