@@ -204,4 +204,58 @@ class Tenant extends Model
     {
         return $this->hasMany(NotificationLog::class);
     }
+
+    /**
+     * Get all subscription records associated with this tenant.
+     *
+     * @return HasMany<TenantSubscription, $this>
+     */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(TenantSubscription::class);
+    }
+
+    /**
+     * Resolve the currently active subscription for this tenant.
+     */
+    public function activeSubscription(): ?TenantSubscription
+    {
+        return TenantSubscription::withoutGlobalScopes()
+            ->with('plan')
+            ->where('tenant_id', $this->id)
+            ->where('status', TenantSubscription::STATUS_ACTIVE)
+            ->where(function ($query): void {
+                $query->whereNull('ends_at')
+                    ->orWhere('ends_at', '>', now());
+            })
+            ->latest('starts_at')
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Resolve the tenant's active plan (falls back to the free plan if one exists).
+     */
+    public function currentPlan(): ?Plan
+    {
+        $subscription = $this->activeSubscription();
+        if ($subscription?->plan) {
+            return $subscription->plan;
+        }
+
+        return Plan::query()
+            ->where('slug', 'free')
+            ->where('is_active', true)
+            ->first();
+    }
+
+    /**
+     * Determine whether this tenant's current plan enables a feature.
+     */
+    public function hasFeature(string $feature): bool
+    {
+        $plan = $this->currentPlan();
+
+        return $plan ? $plan->hasFeature($feature) : false;
+    }
 }

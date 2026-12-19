@@ -101,7 +101,9 @@ class StudentImportService
             'errors' => [],
         ];
 
-        DB::transaction(function () use ($tenant, $rows, $columnMap, $updateExisting, &$result): void {
+        $remainingSlots = app(SubscriptionLimitService::class)->remainingStudentSlots($tenant);
+
+        DB::transaction(function () use ($tenant, $rows, $columnMap, $updateExisting, &$remainingSlots, &$result): void {
             foreach ($rows as $index => $row) {
                 $rowNumber = $index + 2; // +1 for 0-based index, +1 for header row
                 $attributes = $this->extractRowAttributes($row, $columnMap);
@@ -153,11 +155,21 @@ class StudentImportService
                     }
                 }
 
+                if ($remainingSlots !== null && $remainingSlots <= 0) {
+                    $result['skipped']++;
+                    $result['errors'][] = "Baris {$rowNumber}: Batas kuota siswa paket langganan telah tercapai.";
+
+                    continue;
+                }
+
                 Student::withoutGlobalScopes()->create([
                     ...$validated,
                     'tenant_id' => $tenant->id,
                 ]);
                 $result['created']++;
+                if ($remainingSlots !== null) {
+                    $remainingSlots--;
+                }
             }
         });
 
