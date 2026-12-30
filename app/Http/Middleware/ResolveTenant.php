@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Plan;
 use App\Models\Tenant;
 use App\Services\TenantContext;
 use Closure;
@@ -58,10 +59,14 @@ class ResolveTenant
      */
     protected function resolveFromHost(string $host): ?Tenant
     {
-        // 1. Check exact custom domain match
+        // 1. Check exact custom domain match (enforce feature flag when plans exist)
         $tenantByDomain = Tenant::where('domain', $host)->first();
         if ($tenantByDomain) {
-            return $tenantByDomain;
+            if (! Plan::query()->exists() || $tenantByDomain->hasFeature(Plan::FEATURE_CUSTOM_DOMAIN)) {
+                return $tenantByDomain;
+            }
+
+            abort(404, "Custom domain [{$host}] is not active on this plan.");
         }
 
         // 2. Extract subdomain and check slug match

@@ -15,16 +15,23 @@ const PRESET_COLORS = [
     { label: 'Rose Merah', hex: '#e11d48' },
 ];
 
-export default function TenantSettings({ tenant }) {
+export default function TenantSettings({
+    tenant,
+    templates = [],
+    canUseCustomDomain = false,
+    canUsePremiumTemplates = false,
+}) {
     const { flash } = usePage().props;
 
     const { data, setData, post, processing, errors, recentlySuccessful } = useForm({
         name: tenant?.name || '',
+        domain: tenant?.domain || '',
         phone: tenant?.phone || '',
         address: tenant?.address || '',
         description: tenant?.description || '',
         logo: null,
         primary_color: tenant?.primary_color || '#2563eb',
+        landing_template: tenant?.landing_template || 'classic',
     });
 
     const [logoPreview, setLogoPreview] = useState(tenant?.logo_url || null);
@@ -80,6 +87,73 @@ export default function TenantSettings({ tenant }) {
                                         (Subdomain sistem bersifat tetap)
                                     </span>
                                 </div>
+                            </div>
+
+                            {/* Custom Domain (Paket Berbayar) */}
+                            <div>
+                                <div className="flex items-center justify-between">
+                                    <InputLabel htmlFor="domain" value="Custom Domain (Opsional)" />
+                                    {!canUseCustomDomain && (
+                                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                                            Paket Berbayar
+                                        </span>
+                                    )}
+                                </div>
+                                <TextInput
+                                    id="domain"
+                                    type="text"
+                                    name="domain"
+                                    value={data.domain}
+                                    placeholder="contoh: bimbeljuara.com"
+                                    disabled={!canUseCustomDomain}
+                                    className="mt-1 block w-full disabled:bg-gray-100 disabled:text-gray-500"
+                                    onChange={(e) => setData('domain', e.target.value)}
+                                />
+                                <p className="mt-1 text-xs text-gray-500">
+                                    {canUseCustomDomain
+                                        ? 'Arahkan CNAME/A record domain Anda ke server platform agar website & portal aktif di domain sendiri.'
+                                        : 'Upgrade paket langganan di menu Paket Langganan untuk mengaktifkan custom domain.'}
+                                </p>
+                                <InputError message={errors.domain} className="mt-2" />
+                            </div>
+
+                            {/* Pilihan Template Landing Page */}
+                            <div>
+                                <InputLabel value="Template Landing Page Publik" />
+                                <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                    {templates.map((tpl) => {
+                                        const locked = tpl.is_premium && !canUsePremiumTemplates;
+                                        const selected = data.landing_template === tpl.key;
+                                        return (
+                                            <button
+                                                key={tpl.key}
+                                                type="button"
+                                                disabled={locked}
+                                                onClick={() => setData('landing_template', tpl.key)}
+                                                className={`rounded-xl border p-4 text-left transition ${
+                                                    selected
+                                                        ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600'
+                                                        : 'border-gray-200 bg-white hover:border-gray-300'
+                                                } ${locked ? 'cursor-not-allowed opacity-60' : ''}`}
+                                            >
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="text-sm font-bold text-gray-900">{tpl.label}</span>
+                                                    {tpl.is_premium ? (
+                                                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                                                            {locked ? 'Terkunci' : 'Premium'}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                                                            Gratis
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="mt-1.5 text-xs text-gray-600">{tpl.description}</p>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <InputError message={errors.landing_template} className="mt-2" />
                             </div>
 
                             {/* Nama Lembaga */}

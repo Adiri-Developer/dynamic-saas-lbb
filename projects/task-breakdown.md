@@ -49,30 +49,30 @@ Platform multi-tenant untuk banyak LBB: website publik, pendaftaran siswa, jadwa
 ### Tahap 1: MVP untuk LBB pilot
 
 - [x] Onboarding LBB: daftar, buat lembaga, pilih subdomain, isi profil dan logo
-- [ ] CRUD siswa, tutor, program, kelas
-- [ ] Jadwal kelas (tutor, ruang, hari/jam)
-- [ ] Form pendaftaran online + daftar pendaftar (baru, dihubungi, terdaftar)
-- [ ] Landing page publik per tenant: profil, program, tutor, kontak, tombol WhatsApp
+- [x] CRUD siswa, tutor, program, kelas
+- [x] Jadwal kelas (tutor, ruang, hari/jam)
+- [x] Form pendaftaran online + daftar pendaftar (baru, dihubungi, terdaftar)
+- [x] Landing page publik per tenant: profil, program, tutor, kontak, tombol WhatsApp
 - [x] Branding dasar: logo dan warna
 
 ### Tahap 2: Operasional harian
 
-- [ ] Absensi siswa dan tutor per sesi
-- [ ] Tagihan/SPP bulanan: status lunas/belum, upload bukti transfer
-- [ ] Laporan: siswa aktif, pemasukan, kehadiran
-- [ ] Notifikasi WhatsApp/email: pengingat jadwal dan tagihan
-- [ ] Import siswa dari Excel
-- [ ] Gaji tutor dari sesi yang diajar
+- [x] Absensi siswa dan tutor per sesi
+- [x] Tagihan/SPP bulanan: status lunas/belum, upload bukti transfer
+- [x] Laporan: siswa aktif, pemasukan, kehadiran
+- [x] Notifikasi WhatsApp/email: pengingat jadwal dan tagihan
+- [x] Import siswa dari Excel
+- [x] Gaji tutor dari sesi yang diajar
 
 ### Tahap 3: Portal dan monetisasi
 
-- [ ] Portal siswa/ortu: jadwal, absensi, tagihan, rapor
-- [ ] Portal tutor: input absensi, nilai, upload materi
-- [ ] Paket langganan (Free/Basic/Pro) dengan batas siswa/tutor/fitur
-- [ ] Billing otomatis (Midtrans/Xendit)
-- [ ] Payment gateway untuk SPP online
-- [ ] Custom domain per tenant (paket berbayar)
-- [ ] Pilihan template landing page
+- [x] Portal siswa/ortu: jadwal, absensi, tagihan, rapor
+- [x] Portal tutor: input absensi, nilai, upload materi
+- [x] Paket langganan (Free/Basic/Pro) dengan batas siswa/tutor/fitur
+- [x] Billing otomatis (Midtrans/Xendit)
+- [x] Payment gateway untuk SPP online
+- [x] Custom domain per tenant (paket berbayar)
+- [x] Pilihan template landing page
 
 ### Tahap 4: Pertumbuhan
 
@@ -81,31 +81,3 @@ Platform multi-tenant untuk banyak LBB: website publik, pendaftaran siswa, jadwa
 - [ ] Pengumuman atau chat ke ortu
 - [ ] PWA/aplikasi mobile untuk ortu
 - [ ] Audit log, backup, ekspor data
-
----
-
-## Cara Kerja (Vibe Coding)
-
-1. Taruh spesifikasi di `PRD.md` dan aturan proyek di `CLAUDE.md`.
-2. Kerjakan satu fitur per prompt, mulai dari migration, model, lalu Filament resource atau halaman Inertia.
-3. Tes (termasuk isolasi tenant), lalu commit ke Git sebelum lanjut.
-4. Jangan commit `.env`. Review keamanan sebelum rilis: hashing password, otorisasi per role, validasi input, CORS.
-5. Validasi dengan 2-3 LBB pilot sebelum membangun billing otomatis. Penagihan manual dulu tidak masalah.
-
-## Setup Lokal
-
-```bash
-git clone <repo-url> && cd <folder>
-composer install
-npm install
-cp .env.example .env
-php artisan key:generate
-# isi DB_* di .env dengan kredensial Supabase Postgres
-php artisan migrate
-npm run dev
-php artisan serve
-```
-
-## Lisensi
-
-Belum ditentukan.
